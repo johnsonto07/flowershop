@@ -15,19 +15,40 @@ export interface DailyDeps {
   messages?: string[];
 }
 
-export async function getOrCreateDaily(dateKey: DateKey, deps: DailyDeps): Promise<BouquetRecord> {
+/** System dailies use a fixed id per date, so a race can never store two. */
+export const systemDailyId = (dateKey: DateKey) => `daily-${dateKey}`;
+
+const inFlight = new Map<string, Promise<BouquetRecord>>();
+
+export function getOrCreateDaily(dateKey: DateKey, deps: DailyDeps): Promise<BouquetRecord> {
+  // Concurrent callers for the same date share one lookup/creation.
+  const key = dateKey;
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  const p = resolveDaily(dateKey, deps).finally(() => inFlight.delete(key));
+  inFlight.set(key, p);
+  return p;
+}
+
+async function resolveDaily(dateKey: DateKey, deps: DailyDeps): Promise<BouquetRecord> {
   const existing = await deps.repo.findDaily(dateKey);
   if (existing) return existing;
   const generated = generateDailyBouquet(dateKey, deps.registry, { messages: deps.messages });
-  const record = deps.repo.newRecord({
-    kind: 'daily',
-    dateKey,
-    author: 'system',
-    arrangement: generated.arrangement,
-    message: generated.message,
-    paletteId: generated.paletteId,
-    saved: false,
-  });
+  const record = {
+    ...deps.repo.newRecord({
+      kind: 'daily',
+      dateKey,
+      author: 'system',
+      arrangement: generated.arrangement,
+      message: generated.message,
+      paletteId: generated.paletteId,
+      saved: false,
+    }),
+    id: systemDailyId(dateKey),
+  };
+  // Never overwrite a record that appeared meanwhile (e.g. saved by another window).
+  const again = await deps.repo.get(record.id);
+  if (again) return again;
   return deps.repo.save(record);
 }
 

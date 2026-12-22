@@ -24,7 +24,7 @@ export function autoArrange(
 ): StemPlacement[] {
   if (stems.length === 0) return [];
   const rng = createRng(options.seed ?? hashString(stems.map((s) => s.id).join('|')));
-  const crown = options.crownHeight ?? 0.3;
+  const crown = options.crownHeight ?? 0.24;
 
   const ordered = stems
     .map((s, index) => ({ s, index, def: registry.get(s.flowerId) }))
@@ -68,4 +68,28 @@ export function autoArrange(
 
 function round(v: number): number {
   return Math.round(v * 10000) / 10000;
+}
+
+/**
+ * Position for one new stem without disturbing existing ones: the next free
+ * slot on the same sunflower spiral auto-arrange uses.
+ */
+export function placeNewStem(
+  existing: StemPlacement[],
+  stem: StemPlacement,
+  registry: FlowerRegistry,
+): StemPlacement {
+  const n = existing.length + 1;
+  const i = existing.length;
+  const def = registry.get(stem.flowerId);
+  const bloom = def?.bloom.radius ?? 0.04;
+  const r = n === 1 ? 0 : Math.min(0.2, bloom * 1.25 * Math.sqrt(n) * Math.sqrt((i + 0.5) / n));
+  const angle = i * GOLDEN_ANGLE;
+  const h = 0.24 - 1.4 * r * r;
+  return {
+    ...stem,
+    position: [round(r * Math.cos(angle)), 0, round(r * Math.sin(angle))],
+    rotation: [0, round((i * 1.7) % (Math.PI * 2)), 0],
+    stemLength: round(registry.clampStemLength(stem.flowerId, stemLengthFor(r, h))),
+  };
 }

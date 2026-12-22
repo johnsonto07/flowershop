@@ -9,7 +9,7 @@ import {
   shiftMonth,
 } from '../src/core/calendar/calendar';
 import { addDays, isDateKey, toDateKey } from '../src/core/date';
-import { SCENES, availableEvents, environmentsFor, transition, type SceneState } from '../src/core/navigation/machine';
+import { SCENES, availableEvents, environmentsFor, findPath, transition, type SceneState } from '../src/core/navigation/machine';
 import type { BouquetRecord } from '../src/core/types';
 
 const TODAY = '2026-12-22';
@@ -152,5 +152,12 @@ describe('navigation machine', () => {
 
   it('keeps both environments mounted during a transition', () => {
     expect(environmentsFor('daily', 'exterior').sort()).toEqual(['dailyStage', 'exterior']);
+  });
+
+  it('finds shortest paths between scenes', () => {
+    expect(findPath('daily', 'calendar')).toEqual(['VISIT_SHOP', 'ENTER', 'GO_CALENDAR']);
+    expect(findPath('workbench', 'workbench')).toEqual([]);
+    const all = Object.keys(SCENES) as SceneState[];
+    for (const a of all) for (const b of all) if (b !== 'viewer' || a === 'calendar') expect(findPath(a, b), `${a}->${b}`).not.toBeNull();
   });
 });

@@ -121,23 +121,25 @@ public/textures/     optional textures
 public/sounds/       optional sound files
 src/
   assets/            flowers.ts, environments.ts, materials.ts, lighting.ts,
-                     cameras.ts, animations.ts, sounds.ts
+                     cameras.ts, animations.ts, sounds.ts, messages.ts
   core/              types.ts, date.ts, rng.ts, ids.ts
     flowers/         registry.ts, palettes.ts
-    bouquet/         generateDaily.ts, arrange.ts, serialize.ts, summary.ts
+    bouquet/         generateDaily.ts, arrange.ts, geometry.ts, serialize.ts,
+                     summary.ts
     calendar/        calendar.ts
     navigation/      machine.ts
   data/              storage.ts, memoryStorage.ts, indexedDbStorage.ts,
-                     repository.ts, supabaseSync.ts
-  state/             store.ts, captureService.ts, sound.ts
+                     repository.ts, dailyService.ts, supabaseSync.ts
+  state/             store.ts, captureService.ts, sound.ts, fade.ts
   scene/             Stage.tsx, CameraRig.tsx, Interactable.tsx, Lighting.tsx,
-                     ModelOrPlaceholder.tsx
-    flowers/         FlowerModel.tsx, placeholders.tsx
+                     ModelSlot.tsx, assetLifecycle.ts, materialCache.ts,
+                     useCaptureFraming.ts
+    flowers/         FlowerModel.tsx, placeholders.ts
     bouquet/         BouquetView.tsx, Wrap.tsx
     environments/    DailyStage.tsx, Exterior.tsx, Interior.tsx,
-                     FlowerDisplays.tsx, Workbench.tsx
-  ui/                Overlay.tsx + one file per screen, styles.css
-tests/               vitest unit tests for core/ and data/
+                     FlowerDisplays.tsx, Box.tsx
+  ui/                Overlay.tsx + one panel per scene, styles.css
+tests/               vitest suites for core/, data/ and the store
 ```
 
 ## Milestones

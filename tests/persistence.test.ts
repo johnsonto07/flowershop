@@ -47,6 +47,20 @@ describe.each(adapters)('BouquetRepository on %s storage', (_name, makeStorage) 
 });
 
 describe('daily resolution', () => {
+  it('never stores two dailies when called concurrently', async () => {
+    const storage = new MemoryStorage();
+    const deps = { repo: new BouquetRepository(storage), registry: flowerRegistry };
+    const deps2 = { repo: new BouquetRepository(storage), registry: flowerRegistry };
+    const [a, b, c] = await Promise.all([
+      getOrCreateDaily('2026-07-01', deps),
+      getOrCreateDaily('2026-07-01', deps2),
+      getOrCreateDaily('2026-07-01', deps),
+    ]);
+    expect(a.id).toBe(b.id);
+    expect(b.id).toBe(c.id);
+    expect(await deps.repo.listByDate('2026-07-01')).toHaveLength(1);
+  });
+
   it('keeps the stored bouquet even if the generator would now produce something else', async () => {
     const storage = new MemoryStorage();
     const repo = new BouquetRepository(storage);

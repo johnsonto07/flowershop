@@ -76,3 +76,25 @@ export function availableEvents(state: SceneState): NavEvent[] {
 export function environmentsFor(...states: SceneState[]): EnvironmentId[] {
   return [...new Set(states.flatMap((s) => SCENES[s].environments))];
 }
+
+/**
+ * Shortest event sequence from one scene to another (BFS over the table),
+ * used for shortcuts like "open the calendar" from the storefront.
+ */
+export function findPath(from: SceneState, to: SceneState): NavEvent[] | null {
+  if (from === to) return [];
+  const queue: Array<{ state: SceneState; path: NavEvent[] }> = [{ state: from, path: [] }];
+  const seen = new Set<SceneState>([from]);
+  while (queue.length) {
+    const { state, path } = queue.shift()!;
+    for (const event of availableEvents(state)) {
+      const next = transition(state, event)!;
+      if (seen.has(next)) continue;
+      const nextPath = [...path, event];
+      if (next === to) return nextPath;
+      seen.add(next);
+      queue.push({ state: next, path: nextPath });
+    }
+  }
+  return null;
+}
