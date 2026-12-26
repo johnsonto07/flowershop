@@ -739,3 +739,13 @@ p.note.small {
     grid-auto-rows: minmax(44px, 1fr);
   }
 }
+
+/* Link to the painted Corner Florist app in public/shop/. */
+.shop-link {
+  display: inline-block;
+  margin-top: 12px;
+  font-style: italic;
+  color: var(--ink, #4a3426);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

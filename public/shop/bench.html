@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>The Corner Florist · Workbench</title>
+<style>
+*{box-sizing:border-box}body{--ink:#493424;--green:#475333;--ivory:#fff9ed;--line:#dfc9a6;margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 42%,#fffbef 0,#f8e7c9 60%,#e3c095 115%);font:16px Georgia,serif;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:440px}
+[hidden]{display:none!important}
+button,select{cursor:pointer;font:inherit;color:inherit;border:0;border-radius:24px;background:transparent;padding:9px 14px;min-height:38px;transition:background .15s,transform .15s;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}button:focus-visible{outline:3px solid #af5f46}
+button:hover:not(:disabled){background:#ecd8b4}button:active:not(:disabled){transform:scale(.96)}
+header,nav,.row,footer,#rack,#edit,#colors,.bar{display:flex;align-items:center;gap:6px}header,.row{justify-content:space-between}
+header{padding:18px 3.35% 5px;position:relative;z-index:4}h1{font:italic 26px Georgia;margin:0;letter-spacing:-1px;color:var(--green)}
+h1 span{color:#bc594d;font-style:normal;margin-right:7px}nav button{font-size:15px}#moreMenu{font:bold 17px system-ui;letter-spacing:2px}#finish{border:1px solid #b79868;background:#fff7e7;padding-inline:22px}
+main{position:relative;flex:1;min-height:0}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#tip,#empty,#notice,#edit,.bar{position:absolute;left:50%;transform:translateX(-50%);text-align:center}#tip,#empty,#notice{width:max-content;max-width:94%;pointer-events:none}
+#tip{top:12px;font:14px/1.4 system-ui;color:#72583e}#empty{top:38%;font:italic 26px Georgia}#notice{bottom:56px;border-radius:22px;padding:9px 17px;background:#fff9ec;box-shadow:0 3px 15px #7143171c;font:14px system-ui}#notice:empty{display:none}
+.bar{bottom:4px;gap:1px;font:13px system-ui;white-space:nowrap;background:#fff8e3b3;border-radius:32px;padding:2px}.bar button{padding:6px 12px;min-height:33px}
+.sheet,#edit{border:1px solid var(--line);background:var(--ivory);box-shadow:0 9px 26px #72492721}
+#edit{top:4px;white-space:nowrap;padding:5px 7px 5px 15px;border-radius:35px;justify-content:center;gap:3px;z-index:2}
+#edit button{padding:6px 11px;font-size:15px}#flower{font-style:italic}#colors{margin:0 12px;gap:9px}#colors button{width:25px;height:25px;min-height:0;padding:0;border:2px solid #fff9eb;box-shadow:0 0 0 1px #cfb692}
+#colors .chosen{outline:2px solid #505b35;outline-offset:2px}
+#remove{color:#994338}#done{font-weight:bold}button.active{background:#dee3ca;color:#374227}
+.sheet{position:absolute;z-index:5;right:3%;top:calc(100% + 4px);width:235px;border-radius:18px;padding:12px;max-height:calc(100dvh - 90px);overflow:auto}
+.sheet>button{display:block;text-align:left;width:100%;border-radius:10px}hr{border:none;border-top:1px solid var(--line);margin:8px}
+#adjustments{top:59px;width:260px;padding:16px;max-height:calc(100% - 60px)}
+.sheet select{width:100%;border:1px solid var(--line);margin:6px 0}small,output{font:12px/1.4 system-ui;color:#765c40}
+input[type=range]{width:100%;margin:5px 0 9px;accent-color:var(--green)}label{font-size:15px}output{float:right}
+footer{padding:0 16px max(17px,env(safe-area-inset-bottom));justify-content:center;flex-direction:column;gap:7px}
+#tray{display:flex;align-items:center;justify-content:center;gap:13px;background:#fff9eaba;border:1px solid #d5b991;padding:7px 18px 7px 10px;box-shadow:0 5px 0 #b8936050,0 11px 22px #5f39151a,inset 0 0 0 3px #fff9ec;border-radius:30px}
+#rack{gap:2px}#rack button{width:87px;position:relative;padding:3px 1px 6px;display:grid;justify-items:center;gap:2px;border-radius:20px;font-size:15px}
+#rack img{height:56px;pointer-events:none;filter:drop-shadow(0 3px 2px #7e42172e)}#rack b{position:absolute;top:5px;right:6px;color:white;border-radius:10px;background:#935037;min-width:18px;height:18px;font:11px/18px system-ui}#rack b:empty{display:none}
+#shuffle{background:var(--green);color:#fff6de;box-shadow:inset 0 0 0 2px #ba965a,0 3px 0 #704b2d;padding:14px 25px;font-size:18px;border-radius:35px}
+#shuffle:hover:not(:disabled){background:#616f42}#shuffler{display:grid;justify-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--line)}#count{text-align:center}
+@media(max-width:730px){header{padding:12px 10px 5px}h1{font-size:20px}nav{gap:0}nav button,#finish,#moreMenu{font-size:14px;padding:7px 9px}#tip{font-size:12px}#tray{flex-direction:column;padding:5px 5px 8px;width:min(100%,480px);gap:4px}#rack{width:100%;justify-content:space-around}#rack button{width:19%;font-size:13px}#rack b{right:0}#rack img{height:44px}#shuffler{width:93%;padding:5px 0 0;border:0;border-top:1px solid var(--line);display:flex;justify-content:space-around}#shuffle{font-size:16px;padding:8px 20px}footer{padding-inline:9px}
+#edit{border-radius:20px;width:min(96%,390px);flex-wrap:wrap;padding:6px;font-size:15px}#colors{margin:0 8px}#edit button{font-size:14px;min-height:30px;padding:4px 8px}#flower{min-width:80px}#edit:before{content:"";order:1;flex-basis:100%;height:0}#edit>button{order:2}#adjustments{top:90px;max-height:calc(100% - 93px)}.bar button{padding:6px 10px}}
+@media(max-width:510px){h1{font-size:17px}h1 span{display:none}#redo{display:none}}
+@media(max-height:600px){header{padding-top:3px}#rack img{height:30px}footer{padding-bottom:6px}#tip{top:3px}#rack button{font-size:12px}.bar{bottom:0}}
+body{background:#65341f;--green:#414b28;min-height:480px}
+header{background:linear-gradient(#fff3d8,#f6debb);padding:10px 3%;border-bottom:3px solid #b98954;box-shadow:0 4px 16px #38180366}
+main{background:radial-gradient(ellipse at 36% 20%,#ffbb6625,transparent 58%,#260b0377),repeating-linear-gradient(0deg,#3b190e99 0,#32150699 2px,#ffbe813d 3px,transparent 5px,transparent 118px),url("data:image/svg+xml,%3Csvg%20width%3D%22650%22%20height%3D%22360%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cfilter%20id%3D%22g%22%3E%3CfeTurbulence%20baseFrequency%3D%22.006%20.24%22%20numOctaves%3D%223%22%20stitchTiles%3D%22stitch%22%20type%3D%22fractalNoise%22/%3E%3CfeColorMatrix%20values%3D%22.36%200%200%200%20.41%20.26%200%200%200%20.2%20.19%200%200%200%20.09%200%200%200%200%201%22/%3E%3C/filter%3E%3Cpath%20fill%3D%22%23895233%22%20d%3D%22M0%200H650V360H0z%22%20filter%3D%22url%28%23g%29%22/%3E%3C/svg%3E");background-size:auto,auto,650px 360px;overflow:hidden}
+canvas{filter:drop-shadow(3px 8px 6px #38170666)}
+#tip,#empty{background:#fffae9e6;border:1px solid #c99a64;padding:7px 14px;border-radius:22px;box-shadow:0 3px 8px #49241425}
+#empty{font-size:22px;top:42%;background:none;border:none;box-shadow:none;color:#85582e}
+#notice{bottom:12px}
+footer{background:linear-gradient(#67331f,#391d14);padding:9px 10px max(12px,env(safe-area-inset-bottom));border-top:2px solid #ac7346}
+#tray{background:repeating-linear-gradient(45deg,#dba468 0 4px,#bd814c 4px 8px,#f0bd7c 8px 10px);padding:6px;gap:8px;box-shadow:inset 0 0 0 2px #e6b778,0 4px 0 #35160c,0 6px 14px #200d0470}
+#rack,#shuffler{background:#fff1d5;border-radius:23px;padding:3px}
+#shuffler{padding:8px 16px;gap:4px}
+#rack button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#rack img{height:48px}
+#shuffle{background:transparent;color:#6e4930;box-shadow:none;font-size:15px;padding:4px 10px;min-height:28px}
+#shuffle:hover:not(:disabled){background:#e9c597}
+#advance{background:linear-gradient(#616d3c,#39411f);color:#fff8df;border:2px solid #e5b660;box-shadow:0 3px 0 #5f371d;min-width:168px;font:bold italic 18px Georgia;padding:10px 16px}
+#advance:hover{filter:brightness(1.15)}
+#backstage{color:#fff0d7;font-size:14px;border:1px solid #e2b17b88}
+#backstage:hover{background:#753b23}
+#actions{display:flex;align-items:center;gap:9px}
+#drop{display:none;position:absolute;inset:0;align-items:center;justify-content:center;border:2px dashed #f3d197;border-radius:24px;color:#ffeecd;background:#65311c;font:italic 20px Georgia}
+#tray{position:relative}
+.dragging header>*,.dragging #edit,.dragging .sheet,.dragging #notice,.dragging #tip,.dragging #empty,.dragging #actions,.dragging #shuffler,.dragging #rack{opacity:0;pointer-events:none}
+.dragging #drop{display:flex}.dragging #drop.hot{background:#904434;border-color:white}
+.dragging header{background:#743e24;border:none;box-shadow:none}
+.dragging #tray{background:none;box-shadow:none}
+header>*,#edit,#actions,#tip,#rack{transition:opacity .12s}
+#swatchbar{display:flex;justify-content:center;gap:12px;margin:9px}
+#swatchbar button{width:28px;padding:0;min-height:28px;border:2px solid #fffbec;box-shadow:0 0 0 1px #baa581}
+#swatchbar button.active{outline:2px solid #45532c;outline-offset:2px}
+#remove{background:#f6e0ca}
+@media(max-width:920px){footer{flex-direction:column;gap:8px}#rack button{width:72px}#advance{font-size:16px;min-width:156px;padding:7px 12px}}
+@media(max-width:730px){#shuffler{padding:0 12px;width:100%}#rack button{width:19%}#rack img{height:36px}#tray{gap:3px}#tip{font-size:12px}#empty{font-size:18px}#advance{font-size:15px}#edit>button{font-size:13px;padding-inline:7px}footer{padding-top:5px}#backstage{padding:5px}h1{font-size:17px}}
+@media(min-width:921px){footer{flex-direction:row;gap:22px}#actions{flex-direction:column-reverse;gap:5px}#backstage{padding:4px 9px;min-height:28px}}
+.moving{pointer-events:none}.moving #actions,.moving #tip,.moving nav,.moving #tray{opacity:0}
+nav,#tray,#actions,#tip{transition:opacity .28s ease}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}} .dragging *{cursor:grabbing!important}body{user-select:none;-webkit-user-select:none}</style>
+<header><button id="binsBack" onclick="parent.backToBuckets(stems.map(f=>f.type))">Buckets</button>
+<nav><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="finish">Save</button><button id="moreMenu" aria-label="More options">•••</button></nav>
+<div id="saveMenu" class="sheet" hidden><button id="photo">Take a Polaroid</button><button id="save">Save editable bouquet</button><small id="status"></small></div>
+<div id="menu" class="sheet" hidden><button id="fresh">Start fresh</button><button id="open">Open saved bouquet</button><button id="redo2">Redo</button><hr><div class="row"><span>Greenery</span><button id="minus" aria-label="Less greenery">−</button><small id="leaves"></small><button id="plus" aria-label="More greenery">+</button></div><button id="arrange">Auto-arrange</button><button id="unpin">Unpin all</button><select id="sel" aria-label="Select a stem"></select><hr><i>Ribbon</i><div id="swatchbar"></div><div class="row"><button id="less" aria-label="Zoom out">−</button><button id="fit">Fit bouquet</button><button id="more" aria-label="Zoom in">+</button></div></div>
+<input hidden type=file id="file" accept=".json,application/json"></header>
+<main><canvas id="c" aria-label="Rotate and edit the bouquet"></canvas>
+<div id="tip"></div><div id="empty" hidden>Return to the buckets to pick flowers</div>
+<div id="edit" hidden><span id="flower"></span><div id="colors"></div><button id="pin">Pin</button><button id="adjust">Adjust</button><button id="remove">Remove</button><button id="done">Done</button></div>
+<div id="adjustments" class="sheet" hidden><div class="row"><i>Fine adjustments</i><button id="closeAdj">Done</button></div><div id="ranges"></div><small>Moving a flower pins it in place during shuffles.</small></div>
+
+<div id="notice" role="status"></div></main>
+<footer><div id="tray"><div id="rack"></div><div id="shuffler"><button id="shuffle">⤨ Shuffle</button><small id="count"></small></div><div id="drop">Remove flower</div></div><div id="actions"><button id="backstage" hidden></button><button id="advance">Gather bouquet</button></div></footer>
+<script src="meshes.js"></script>
+<script src="workbench.js"></script></html>

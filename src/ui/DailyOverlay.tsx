@@ -28,6 +28,9 @@ export function DailyOverlay() {
           Visit Flower Shop
         </button>
       </div>
+      <a className="shop-link" href="shop/">
+        Visit The Corner Florist
+      </a>
     </aside>
   );
 }

@@ -142,6 +142,14 @@ src/
 tests/               vitest suites for core/, data/ and the store
 ```
 
+## The Corner Florist (`public/shop/`)
+
+A separate static app served at `/shop/`, outside the React layers above. It
+shares only the origin (and so `localStorage`) with the 3D app, using its own
+keys. Vite copies it without processing; the dev and preview servers rewrite
+`/shop/` to `/shop/index.html` and redirect `/shop` to `/shop/`, which is what
+static hosts do. See the README for its files and data.
+
 ## Milestones
 
 1. Scaffold: Vite + React + TS, Electron dev config, Vitest.

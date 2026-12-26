@@ -8,6 +8,10 @@ This is **Phase 1**: everything works end to end, but the visuals are
 placeholder geometry. The code is set up so artwork can be swapped in later
 without touching the logic.
 
+The site also hosts **The Corner Florist** at `/shop/`: a painted, finished
+version of the shop with its own bouquet workbench. It is a standalone static
+app; see [The Corner Florist](#the-corner-florist) below.
+
 Stack: Electron, React 19, TypeScript, Three.js via React Three Fiber, Zustand,
 IndexedDB for local storage, Vitest. Supabase sync is stubbed for later.
 
@@ -103,6 +107,7 @@ syncing between two machines.
 ```
 electron/            Electron main + preload (plain CommonJS, no build step)
 public/              Static files copied as-is: models/, textures/, sounds/
+  shop/              The Corner Florist static app (served at /shop/)
 docs/ARCHITECTURE.md Architecture plan, data models, milestones
 src/
   assets/            Replaceable content and tuning, config only
@@ -138,6 +143,45 @@ tests/               Vitest suites
 The layers only depend downward: `ui` and `scene` use `state`; `state` uses
 `core` and `data`; `core` depends on nothing in the app. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full plan.
+
+## The Corner Florist
+
+`public/shop/` holds The Corner Florist, a standalone static app (plain HTML,
+CSS and JavaScript with WebGL, no build step). Vite copies it unchanged into
+`dist/shop/`, so on the live site it is at `https://flowershop.johnsonto.com/shop/`.
+The existing app links to it from the daily bouquet card.
+
+Run it with the rest of the site:
+
+```bash
+npm run dev
+```
+
+Then open http://127.0.0.1:5173/shop/. `npm run preview` serves the
+production build the same way. Use HTTP rather than opening the file
+directly: the shop page and the workbench iframe must share an origin.
+
+| File | What it is |
+| --- | --- |
+| `index.html` | Shop layout, scene styling, bucket shelf and Polaroid album |
+| `shop.js` | Clock and light preview, front door and bell, basket (up to 15 stems), navigation, album |
+| `bench.html` | Workbench UI and styles; loads `meshes.js` before `workbench.js` |
+| `workbench.js` | WebGL arranging, settling, gathering, wrapping, ribbon and Polaroid export |
+| `meshes.js` | Packed mesh data for peony, rose, tulip, daisy, lavender, stalk and leaf. Treat as a binary asset |
+| `outer.png`, `inner.png`, `bins.png` | Painted backgrounds. Some labels and controls are part of the art, so hotspots are positioned as percentages of the 1672×941 images |
+
+The shop sets `window.carryIn` and calls the workbench's `receiveBunch` when
+you take a bunch to the bench; the workbench calls `parent.backToBuckets` and
+`parent.savePrint`. Stems are matched by flower type, so going back for more
+keeps edits to stems you already had.
+
+Data stays in the browser's `localStorage` under `florist-bench-v1` (the
+bench draft), `shop.bunch` (the basket) and `shop.photos` (up to 12 album
+thumbnails). These keys don't overlap with the 3D app's IndexedDB data. The
+bench can also save and open an editable `.json` copy.
+
+`tests/cornerFlorist.test.ts` checks that every file the two pages reference
+exists and that the shop-to-bench handoff is still wired on both sides.
 
 ## Replacing assets
 
@@ -239,6 +283,7 @@ app never requires credentials; with none set it runs locally.
   polaroid wall, state machine transitions and path finding.
 - `store.test.ts`: the store's workbench-to-calendar flow, favorites, remake,
   gifts and deletion against in-memory storage.
+- `cornerFlorist.test.ts`: The Corner Florist's static files and handoff.
 
 ## Known gaps in Phase 1
 
@@ -247,3 +292,5 @@ app never requires credentials; with none set it runs locally.
 - The florist NPC only says hello.
 - No packaging config; see *Making a Mac app* above.
 - Sync between two computers is not implemented.
+- The Corner Florist needs HTTP to run. Inside the Electron window, which
+  loads `file://` pages, the shop cannot hand flowers to the workbench.
